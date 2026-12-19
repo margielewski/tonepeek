@@ -1,0 +1,113 @@
+{
+  "name": "audiopeek",
+  "displayName": "%extension.displayName%",
+  "description": "%extension.description%",
+  "version": "0.1.0",
+  "publisher": "margielewski",
+  "license": "MIT",
+  "private": true,
+  "icon": "assets/icon.png",
+  "galleryBanner": {
+    "color": "#15171C",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/margielewski/audiopeek.git"
+  },
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "categories": [
+    "Visualization",
+    "Other"
+  ],
+  "keywords": [
+    "audio",
+    "preview",
+    "waveform",
+    "player",
+    "wav",
+    "mp3",
+    "flac"
+  ],
+  "main": "./dist/extension.js",
+  "browser": "./dist/web/extension.js",
+  "l10n": "./l10n",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "audiopeek.preview",
+        "displayName": "%customEditor.displayName%",
+        "priority": "default",
+        "selector": [
+          {
+            "filenamePattern": "*.wav"
+          },
+          {
+            "filenamePattern": "*.mp3"
+          },
+          {
+            "filenamePattern": "*.ogg"
+          },
+          {
+            "filenamePattern": "*.oga"
+          },
+          {
+            "filenamePattern": "*.flac"
+          },
+          {
+            "filenamePattern": "*.m4a"
+          },
+          {
+            "filenamePattern": "*.aac"
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "build": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "lint": "eslint . --max-warnings 0",
+    "lint:fix": "eslint . --fix",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p webview/tsconfig.json",
+    "test": "vitest run",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm format:check",
+    "l10n:export": "vscode-l10n-dev export --outDir ./l10n ./src",
+    "vscode:prepublish": "node esbuild.mjs --production",
+    "package": "vsce package --no-dependencies --out audiopeek.vsix",
+    "size:check": "node scripts/check-vsix-size.mjs audiopeek.vsix",
+    "release": "pnpm check && commit-and-tag-version",
+    "prepare": "husky"
+  },
+  "packageManager": "pnpm@12.30.1",
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@eslint/js": "10.0.1",
+    "@types/vscode": "1.100.0",
+    "@vscode/l10n-dev": "0.0.35",
+    "@vscode/vsce": "4.1.1",
+    "commit-and-tag-version": "13.6.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-import-x": "4.20.3",
+    "eslint-plugin-unicorn": "81.0.2",
+    "globals": "17.15.0",
+    "husky": "9.1.7",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0",
+    "vitest": "5.1.2"
+  }
+}
