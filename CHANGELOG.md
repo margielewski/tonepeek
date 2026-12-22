@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [0.1.1](https://github.com/margielewski/tonepeek/compare/v0.1.0...v0.1.1) (2026-12-22)
+
+### Features
+
+* jump through audio with number keys ([8a4eaa9](https://github.com/margielewski/tonepeek/commit/8a4eaa9a9b4c693f91fe8ebe8b9ce5a806a1aaaa))
+
 ## 0.1.0 (2026-12-22)
 
 ### Features
