@@ -1,5 +1,5 @@
 {
   "extension.displayName": "AudioPeek — Audio Preview",
   "extension.description": "Preview audio files right in the editor.",
-  "customEditor.displayName": "Audio Preview"
+  "customEditor.displayName": "AudioPeek"
 }

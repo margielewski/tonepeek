@@ -1,6 +1,27 @@
+:root {
+  --bass-color: var(--vscode-charts-green, var(--vscode-focusBorder));
+  --treble-color: var(--vscode-charts-blue, var(--vscode-foreground));
+  --horizon-color: color-mix(
+    in srgb,
+    var(--vscode-foreground) 28%,
+    var(--vscode-editor-background)
+  );
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
 body {
+  min-height: 100vh;
   margin: 0;
-  padding: 24px;
+  padding: 0;
+  display: grid;
+  align-items: center;
   color: var(--vscode-foreground);
   background: var(--vscode-editor-background);
   font-family: var(--vscode-font-family);
@@ -9,20 +30,198 @@ body {
 
 .player {
   display: grid;
-  gap: 16px;
-  max-width: 720px;
+  gap: clamp(20px, 4vh, 36px);
+  width: 100%;
+  max-width: 1280px;
   margin: 0 auto;
+  padding: 32px clamp(20px, 5vw, 64px);
+}
+
+.summary {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
 }
 
 .file-name {
   margin: 0;
-  font-size: 1.2em;
+  font-size: clamp(20px, 2.6vw, 30px);
   font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
-.audio {
+.tags {
+  margin: 0;
+  font-size: 1.1em;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  min-height: 1.4em;
+  margin: 0;
+  padding: 0;
+  color: var(--vscode-descriptionForeground);
+  font-variant-numeric: tabular-nums;
+  list-style: none;
+}
+
+.waveform {
+  position: relative;
+  height: clamp(140px, 38vh, 340px);
+  cursor: pointer;
+  touch-action: none;
+  outline: none;
+}
+
+.waveform-canvas {
+  display: block;
   width: 100%;
+  height: 100%;
+}
+
+.hover-time {
+  position: absolute;
+  bottom: 0;
+  padding: 2px 8px;
+  color: var(--vscode-editorHoverWidget-foreground);
+  background: var(--vscode-editorHoverWidget-background);
+  border: 1px solid var(--vscode-editorHoverWidget-border);
+  border-radius: 4px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+button {
+  display: grid;
+  place-items: center;
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  color: var(--vscode-foreground);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+button:hover {
+  background: var(--vscode-toolbar-hoverBackground);
+}
+
+:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder);
+  outline-offset: 3px;
+}
+
+.pointer-focus :focus-visible {
+  outline: none;
+}
+
+button svg {
+  width: 20px;
+  fill: currentColor;
+}
+
+.line {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+button[aria-pressed="false"] .when-on,
+button[aria-pressed="true"] .when-off {
+  display: none;
+}
+
+.play {
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  color: var(--vscode-editor-background);
+  background: var(--bass-color);
+  border-radius: 50%;
+  transition: transform 120ms ease-out;
+}
+
+.play:hover {
+  background: color-mix(
+    in oklab,
+    var(--bass-color) 86%,
+    var(--vscode-foreground)
+  );
+}
+
+.play:active {
+  transform: scale(0.95);
+}
+
+.play svg {
+  width: 26px;
+}
+
+.clock {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 auto 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.elapsed {
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.duration {
+  color: var(--vscode-descriptionForeground);
+}
+
+.volume {
+  width: 96px;
+  height: 20px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+
+.volume::-webkit-slider-runnable-track {
+  height: 4px;
+  background: linear-gradient(
+    to right,
+    var(--vscode-foreground) var(--level, 100%),
+    var(--horizon-color) var(--level, 100%)
+  );
+  border-radius: 2px;
+}
+
+.volume::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  background: var(--vscode-foreground);
+  border-radius: 50%;
+  appearance: none;
+}
+
+.playback-status {
+  margin: 0;
+  color: var(--vscode-descriptionForeground);
 }
 
 .playback-error {
@@ -31,4 +230,39 @@ body {
   color: var(--vscode-inputValidation-errorForeground);
   background: var(--vscode-inputValidation-errorBackground);
   border: 1px solid var(--vscode-inputValidation-errorBorder);
+}
+
+.ffmpeg-hint {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+}
+
+.ffmpeg-hint p {
+  margin: 0;
+}
+
+.ffmpeg-hint code {
+  padding: 6px 10px;
+  color: var(--vscode-textPreformat-foreground);
+  background: var(--vscode-textPreformat-background);
+  border-radius: 4px;
+  font-family: var(--vscode-editor-font-family);
+  user-select: all;
+}
+
+.ffmpeg-hint a {
+  color: var(--vscode-textLink-foreground);
+}
+
+@media (max-width: 480px) {
+  .volume {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play {
+    transition: none;
+  }
 }

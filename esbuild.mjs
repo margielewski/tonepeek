@@ -15,7 +15,7 @@ const shared = {
 const builds = [
   {
     ...shared,
-    entryPoints: ["src/extension.ts"],
+    entryPoints: ["src/node/extension.ts"],
     outfile: "dist/extension.js",
     platform: "node",
     format: "cjs",
@@ -24,7 +24,7 @@ const builds = [
   },
   {
     ...shared,
-    entryPoints: ["src/extension.ts"],
+    entryPoints: ["src/web/extension.ts"],
     outfile: "dist/web/extension.js",
     platform: "browser",
     format: "cjs",

@@ -1,3 +1,16 @@
+export interface WebviewLabels {
+  play: string;
+  position: string;
+  speed: string;
+  mute: string;
+  volume: string;
+  mono: string;
+  stereo: string;
+  converting: string;
+  installFfmpeg: string;
+  downloadFfmpeg: string;
+}
+
 export interface WebviewHtmlInput {
   cspSource: string;
   language: string;
@@ -5,5 +18,6 @@ export interface WebviewHtmlInput {
   audioUri: string;
   scriptUri: string;
   styleUri: string;
-  playbackErrorMessage: string;
+  ffmpegInstallCommand: string;
+  labels: WebviewLabels;
 }

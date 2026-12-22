@@ -4,7 +4,7 @@ import { buildWebviewHtml } from "./build-webview-html";
 import { buildWebviewHtmlInput } from "./webview-html-input.fixture";
 
 describe("buildWebviewHtml", () => {
-  it("renders an audio player pointing at the audio uri", () => {
+  it("leaves loading the audio to the script so that no media event is missed", () => {
     const input = buildWebviewHtmlInput({
       audioUri: "https://webview.test/samples/snare.wav",
     });
@@ -12,7 +12,7 @@ describe("buildWebviewHtml", () => {
     const html = buildWebviewHtml(input);
 
     expect(html).toContain(
-      '<audio class="audio" controls preload="metadata" src="https://webview.test/samples/snare.wav">',
+      '<audio preload="metadata" data-src="https://webview.test/samples/snare.wav">',
     );
   });
 
@@ -22,7 +22,7 @@ describe("buildWebviewHtml", () => {
     const html = buildWebviewHtml(input);
 
     expect(html).toContain(
-      `content="default-src 'none'; media-src https://csp.test; style-src https://csp.test; script-src https://csp.test;"`,
+      `content="default-src 'none'; media-src https://csp.test blob:; connect-src https://csp.test; style-src https://csp.test; script-src https://csp.test;"`,
     );
   });
 
@@ -51,19 +51,51 @@ describe("buildWebviewHtml", () => {
 
     const html = buildWebviewHtml(input);
 
-    expect(html).toContain('src="https://webview.test/a&quot;.wav"');
+    expect(html).toContain('data-src="https://webview.test/a&quot;.wav"');
   });
 
-  it("keeps the localized playback error hidden until playback fails", () => {
+  it("labels the controls in the display language", () => {
+    const { labels } = buildWebviewHtmlInput();
     const input = buildWebviewHtmlInput({
-      playbackErrorMessage: "Nie można odtworzyć tego formatu.",
+      labels: { ...labels, play: "Odtwórz", converting: "Konwertowanie…" },
     });
 
     const html = buildWebviewHtml(input);
 
+    expect(html).toContain('aria-label="Odtwórz"');
     expect(html).toContain(
-      '<p class="playback-error" role="alert" hidden>Nie można odtworzyć tego formatu.</p>',
+      '<p class="playback-status" role="status" hidden>Konwertowanie…</p>',
     );
+  });
+
+  it("renders an empty hidden slot for the playback error", () => {
+    const input = buildWebviewHtmlInput();
+
+    const html = buildWebviewHtml(input);
+
+    expect(html).toContain(
+      '<p class="playback-error" role="alert" hidden></p>',
+    );
+  });
+
+  it("explains how to install ffmpeg in a hidden hint", () => {
+    const input = buildWebviewHtmlInput({
+      ffmpegInstallCommand: "brew install ffmpeg",
+    });
+
+    const html = buildWebviewHtml(input);
+
+    expect(html).toContain('<div class="ffmpeg-hint" hidden>');
+    expect(html).toContain("<code>brew install ffmpeg</code>");
+    expect(html).toContain('href="https://ffmpeg.org/download.html"');
+  });
+
+  it("leaves out the install command when the platform has none", () => {
+    const input = buildWebviewHtmlInput({ ffmpegInstallCommand: "" });
+
+    const html = buildWebviewHtml(input);
+
+    expect(html).not.toContain("<code>");
   });
 
   it("declares the display language", () => {

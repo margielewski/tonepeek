@@ -1,3 +1,15 @@
 {
-  "This audio format can't be played here.": "This audio format can't be played here."
+  "This audio format can't be played here.": "This audio format can't be played here.",
+  "This audio format needs ffmpeg to play.": "This audio format needs ffmpeg to play.",
+  "This audio file couldn't be converted for playback.": "This audio file couldn't be converted for playback.",
+  "Play": "Play",
+  "Position": "Position",
+  "Playback speed": "Playback speed",
+  "Mute": "Mute",
+  "Volume": "Volume",
+  "Mono": "Mono",
+  "Stereo": "Stereo",
+  "Converting audio for playback…": "Converting audio for playback…",
+  "Install ffmpeg and restart {0} to play this format right away.": "Install ffmpeg and restart {0} to play this format right away.",
+  "Get the latest version from ffmpeg.org": "Get the latest version from ffmpeg.org"
 }
