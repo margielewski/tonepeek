@@ -57,14 +57,14 @@ describe("buildWebviewHtml", () => {
   it("labels the controls in the display language", () => {
     const { labels } = buildWebviewHtmlInput();
     const input = buildWebviewHtmlInput({
-      labels: { ...labels, play: "Odtwórz", converting: "Konwertowanie…" },
+      labels: { ...labels, play: "Abspielen", converting: "Wird konvertiert…" },
     });
 
     const html = buildWebviewHtml(input);
 
-    expect(html).toContain('aria-label="Odtwórz"');
+    expect(html).toContain('aria-label="Abspielen"');
     expect(html).toContain(
-      '<p class="playback-status" role="status" hidden>Konwertowanie…</p>',
+      '<p class="playback-status" role="status" hidden>Wird konvertiert…</p>',
     );
   });
 
@@ -99,10 +99,10 @@ describe("buildWebviewHtml", () => {
   });
 
   it("declares the display language", () => {
-    const input = buildWebviewHtmlInput({ language: "pl" });
+    const input = buildWebviewHtmlInput({ language: "de" });
 
     const html = buildWebviewHtml(input);
 
-    expect(html).toContain('<html lang="pl">');
+    expect(html).toContain('<html lang="de">');
   });
 });

@@ -51,7 +51,7 @@ export class AudioEditorProvider implements CustomReadonlyEditorProvider<AudioDo
     };
     webview.html = buildWebviewHtml({
       cspSource: webview.cspSource,
-      language: env.language,
+      language: l10n.bundle ? env.language : "en",
       fileName: document.uri.path.split("/").pop() ?? "",
       audioUri: toWebviewUri(document.uri),
       scriptUri: toWebviewUri(Uri.joinPath(webviewRoot, "main.js")),
