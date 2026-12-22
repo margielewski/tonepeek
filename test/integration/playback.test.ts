@@ -1,4 +1,5 @@
-import { mkdtemp, rm } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { copyFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -25,6 +26,22 @@ const isPastStart = (time: number) => time > 1;
 let samples: string;
 let vscode: VscodeWindow;
 
+const waitForExtension = () =>
+  vi.waitFor(
+    async () => {
+      const probe = join(samples, `probe-${randomUUID()}.m4a`);
+
+      await copyFile(join(samples, "tone.m4a"), probe);
+      await vscode.open(probe, 3000);
+    },
+    { timeout: 60_000, interval: 250 },
+  );
+
+const launchWithExtension = async (environment?: NodeJS.ProcessEnv) => {
+  vscode = await VscodeWindow.launch(environment);
+  await waitForExtension();
+};
+
 const play = async (file: string): Promise<void> => {
   await vscode.open(file);
   await vscode.inPlayer(file, startPlayback);
@@ -47,9 +64,7 @@ beforeAll(async () => {
 afterAll(() => rm(samples, { recursive: true, force: true }));
 
 describe("playback with ffmpeg", () => {
-  beforeAll(async () => {
-    vscode = await VscodeWindow.launch();
-  });
+  beforeAll(() => launchWithExtension());
 
   afterAll(() => vscode.close());
 
@@ -59,14 +74,16 @@ describe("playback with ffmpeg", () => {
     await play(file);
 
     await expectPlayback(file);
-    expect(await vscode.inPlayer(file, details)).toContain("44.1 kHz");
+    await vi.waitFor(
+      async () =>
+        expect(await vscode.inPlayer(file, details)).toContain("44.1 kHz"),
+      { timeout: 15_000, interval: 250 },
+    );
   });
 });
 
 describe("playback without ffmpeg", () => {
-  beforeAll(async () => {
-    vscode = await VscodeWindow.launch({ ...process.env, PATH: samples });
-  });
+  beforeAll(() => launchWithExtension({ ...process.env, PATH: samples }));
 
   afterAll(() => vscode.close());
 

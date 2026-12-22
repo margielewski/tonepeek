@@ -11,6 +11,8 @@ import { vi } from "vitest";
 import { DevtoolsConnection } from "./devtools-connection";
 
 const extensionPath = join(import.meta.dirname, "../..");
+const isWorkbench = `!!document.querySelector(".monaco-workbench .statusbar-item")`;
+const visibleText = `document.body.innerText.replace(/\\s+/g, " ").slice(0, 600)`;
 const startupTimeout = 60_000;
 const openTimeout = 20_000;
 
@@ -87,7 +89,7 @@ export class VscodeWindow {
     ];
   }
 
-  public async open(file: string): Promise<void> {
+  public async open(file: string, timeout = openTimeout): Promise<void> {
     spawn(
       this.executable,
       [
@@ -98,10 +100,16 @@ export class VscodeWindow {
       ],
       { env: this.environment, stdio: "ignore" },
     );
-    await vi.waitUntil(() => this.inPlayer(file, "true"), {
-      timeout: openTimeout,
-      interval: 250,
-    });
+    await vi
+      .waitUntil(() => this.inPlayer(file, "true"), {
+        timeout,
+        interval: 250,
+      })
+      .catch(async () => {
+        throw new Error(
+          `${basename(file)} did not open, workbench shows: ${String(await this.inWorkbench(visibleText))}`,
+        );
+      });
   }
 
   public inPlayer(file: string, expression: string): Promise<unknown> {
@@ -122,14 +130,14 @@ export class VscodeWindow {
     });
   }
 
+  private inWorkbench(expression: string): Promise<unknown> {
+    return this.devtools.evaluateWhere(isWorkbench, expression);
+  }
+
   private async waitForWorkbench(): Promise<void> {
-    await vi.waitUntil(
-      () =>
-        this.devtools.evaluateWhere(
-          `!!document.querySelector(".monaco-workbench .statusbar-item")`,
-          "true",
-        ),
-      { timeout: startupTimeout, interval: 500 },
-    );
+    await vi.waitUntil(() => this.inWorkbench("true"), {
+      timeout: startupTimeout,
+      interval: 500,
+    });
   }
 }
