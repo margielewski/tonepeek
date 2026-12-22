@@ -6,6 +6,7 @@ import { decodeWaveform } from "./decode-waveform";
 import { findElement } from "./find-element";
 import { formatDetails } from "./format-details";
 import { PlaybackMonitor } from "./playback-monitor";
+import { PlaybackRequest } from "./playback-request";
 import { PlaybackSource } from "./playback-source";
 import { PlayerControls } from "./player-controls";
 import { WaveformView } from "./waveform-view";
@@ -32,7 +33,12 @@ const source = new PlaybackSource(
   (message) => host.postMessage(message),
   reportError,
 );
-const controls = new PlayerControls(audio, reportError);
+const announcePlayback = (): void =>
+  host.postMessage({ type: "playback-started" });
+const controls = new PlayerControls(
+  audio,
+  new PlaybackRequest(audio, announcePlayback, reportError),
+);
 const waveform = new WaveformView(
   findElement<HTMLElement>(".waveform"),
   findElement<HTMLCanvasElement>(".waveform-canvas"),
@@ -98,21 +104,24 @@ const handleMessage = (message: HostMessage): void => {
       return;
     case "stream-ready":
       hideStatus();
-      return source.openStream(message.duration);
+      source.openStream(message.duration);
+      return controls.resumePlayback();
     case "stream-chunk":
       return source.append(message.streamId, message.data);
     case "stream-end":
       return source.end(message.streamId);
     case "pause":
-      return audio.pause();
+      return controls.stopPlayback();
     case "ffmpeg-missing":
       ffmpegMissing = true;
       return;
     case "transcoded":
       hideStatus();
-      return source.openFile(message.audioUri);
+      source.openFile(message.audioUri);
+      return controls.resumePlayback();
     case "playback-unavailable":
       hideStatus();
+      controls.stopPlayback();
       playbackError.textContent = message.message;
       playbackError.hidden = false;
       ffmpegHint.hidden = !ffmpegMissing;
@@ -156,9 +165,7 @@ const watchPlayback = (): void => {
 
 setInterval(watchPlayback, monitorInterval);
 audio.addEventListener("play", followPlayback);
-audio.addEventListener("play", () => {
-  host.postMessage({ type: "playback-started" });
-});
+audio.addEventListener("play", announcePlayback);
 audio.addEventListener("seeking", followPlayback);
 audio.addEventListener("durationchange", () => showDuration(audio.duration));
 audio.addEventListener("error", () => {

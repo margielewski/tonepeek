@@ -65,6 +65,8 @@ export class FfmpegAudioDecoder implements AudioDecoder {
       "flac",
       "-sample_fmt",
       "s16",
+      "-strict",
+      "experimental",
       "-f",
       "mp4",
       "-movflags",

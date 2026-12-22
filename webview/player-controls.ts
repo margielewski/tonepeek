@@ -1,5 +1,6 @@
 import { findElement } from "./find-element";
 import { formatTime } from "./format-time";
+import { type PlaybackRequest } from "./playback-request";
 
 const speeds = [1, 1.25, 1.5, 2, 0.5, 0.75];
 const skipSeconds = 5;
@@ -16,7 +17,7 @@ export class PlayerControls {
 
   public constructor(
     private readonly audio: HTMLAudioElement,
-    private readonly onError: (error: unknown) => void,
+    private readonly playback: PlaybackRequest,
   ) {
     this.play.addEventListener("click", () => this.togglePlayback());
     this.speed.addEventListener("click", () => this.cycleSpeed());
@@ -44,6 +45,16 @@ export class PlayerControls {
     this.showTime(this.audio.currentTime);
   }
 
+  public resumePlayback(): void {
+    this.playback.resume();
+    this.showPlayback();
+  }
+
+  public stopPlayback(): void {
+    this.playback.cancel();
+    this.showPlayback();
+  }
+
   public seek(time: number): void {
     const { duration } = this.audio;
 
@@ -53,11 +64,8 @@ export class PlayerControls {
   }
 
   private togglePlayback(): void {
-    if (this.audio.paused) {
-      this.audio.play().catch(this.onError);
-    } else {
-      this.audio.pause();
-    }
+    this.playback.toggle();
+    this.showPlayback();
   }
 
   private cycleSpeed(): void {
@@ -70,7 +78,7 @@ export class PlayerControls {
   }
 
   private showPlayback(): void {
-    this.play.setAttribute("aria-pressed", String(!this.audio.paused));
+    this.play.setAttribute("aria-pressed", String(this.playback.active));
   }
 
   private showVolume(): void {

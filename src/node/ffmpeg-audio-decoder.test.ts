@@ -61,6 +61,14 @@ describe("FfmpegAudioDecoder", () => {
     expect(streamedArguments()).toContain("-ac 2 -ar 48000");
   });
 
+  it("lets ffmpeg older than 6 stream flac in mp4", () => {
+    const { decoder, streamedArguments } = buildDecoder();
+
+    decoder.openStream(buildAudioDetails(), 0);
+
+    expect(streamedArguments()).toContain("-strict experimental -f mp4");
+  });
+
   it("turns decoded samples into waveform levels", async () => {
     const { decoder } = buildDecoder();
 
