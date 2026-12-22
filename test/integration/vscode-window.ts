@@ -101,7 +101,7 @@ export class VscodeWindow {
       { env: this.environment, stdio: "ignore" },
     );
     await vi
-      .waitUntil(() => this.inPlayer(file, "true"), {
+      .waitUntil(() => this.inPlayer(file, "true").catch(() => false), {
         timeout,
         interval: 250,
       })
@@ -135,7 +135,7 @@ export class VscodeWindow {
   }
 
   private async waitForWorkbench(): Promise<void> {
-    await vi.waitUntil(() => this.inWorkbench("true"), {
+    await vi.waitUntil(() => this.inWorkbench("true").catch(() => false), {
       timeout: startupTimeout,
       interval: 500,
     });

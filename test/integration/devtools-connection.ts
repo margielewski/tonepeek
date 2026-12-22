@@ -28,7 +28,8 @@ const autoAttach = {
   waitForDebuggerOnStart: false,
   flatten: true,
 };
-const evaluationTimeout = 2000;
+const conditionTimeout = 2000;
+const expressionTimeout = 15_000;
 
 export class DevtoolsConnection {
   private readonly pending = new Map<number, PendingCommand>();
@@ -70,12 +71,16 @@ export class DevtoolsConnection {
     const matches = await Promise.all(
       candidates.map(async (candidate) => ({
         ...candidate,
-        matches: await this.evaluate(candidate, condition).catch(() => false),
+        matches: await this.evaluate(
+          candidate,
+          condition,
+          conditionTimeout,
+        ).catch(() => false),
       })),
     );
     const match = matches.find((candidate) => candidate.matches === true);
 
-    return match && this.evaluate(match, expression);
+    return match && this.evaluate(match, expression, expressionTimeout);
   }
 
   public close(): void {
@@ -85,6 +90,7 @@ export class DevtoolsConnection {
   private async evaluate(
     target: { sessionId: string; contextId: number },
     expression: string,
+    timeout: number,
   ): Promise<unknown> {
     const evaluation = this.send(
       "Runtime.evaluate",
@@ -98,7 +104,7 @@ export class DevtoolsConnection {
     ) as Promise<Evaluation>;
     const answer = await Promise.race([
       evaluation,
-      wait(evaluationTimeout, undefined, { ref: false }),
+      wait(timeout, undefined, { ref: false }),
     ]);
 
     if (!answer || answer.exceptionDetails) {
