@@ -38,7 +38,7 @@ describe("streamCommandOutput", () => {
   });
 
   it("throws when the command is not installed", async () => {
-    const command = "audiopeek-command-that-does-not-exist";
+    const command = "tonepeek-command-that-does-not-exist";
 
     const reading = readText(streamCommandOutput(command, []));
 

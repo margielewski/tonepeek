@@ -12,7 +12,7 @@ describe("runCommand", () => {
   });
 
   it("reports a command that is not installed as missing", async () => {
-    const command = "audiopeek-command-that-does-not-exist";
+    const command = "tonepeek-command-that-does-not-exist";
 
     const outcome = await runCommand(command, []);
 

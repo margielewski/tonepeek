@@ -7,7 +7,7 @@ export const registerAudioEditor = (
   context: ExtensionContext,
   conversion?: AudioConversion,
 ): void => {
-  const log = window.createOutputChannel("AudioPeek", { log: true });
+  const log = window.createOutputChannel("TonePeek", { log: true });
   const provider = new AudioEditorProvider({
     extensionUri: context.extensionUri,
     conversion,

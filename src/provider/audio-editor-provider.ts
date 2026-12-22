@@ -15,7 +15,7 @@ import { type WebviewLabels } from "./webview-html-input.types";
 import { type WebviewMessage } from "./webview-message.types";
 
 export class AudioEditorProvider implements CustomReadonlyEditorProvider<AudioDocument> {
-  public static readonly viewType = "audiopeek.preview";
+  public static readonly viewType = "tonepeek.preview";
 
   public constructor(private readonly dependencies: AudioEditorDependencies) {}
 

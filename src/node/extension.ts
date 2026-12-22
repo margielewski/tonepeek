@@ -16,7 +16,7 @@ import { runCommand } from "./run-command";
 import { streamCommandOutput } from "./stream-command-output";
 
 export function activate(context: ExtensionContext): void {
-  const outputDirectory = join(tmpdir(), `audiopeek-${randomUUID()}`);
+  const outputDirectory = join(tmpdir(), `tonepeek-${randomUUID()}`);
 
   context.subscriptions.push({
     dispose: (): void =>

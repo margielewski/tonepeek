@@ -1,5 +1,5 @@
 {
-  "name": "audiopeek",
+  "name": "tonepeek",
   "displayName": "%extension.displayName%",
   "description": "%extension.description%",
   "version": "0.1.0",
@@ -13,7 +13,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/margielewski/audiopeek.git"
+    "url": "https://github.com/margielewski/tonepeek.git"
   },
   "engines": {
     "vscode": "^1.100.0"
@@ -24,12 +24,19 @@
   ],
   "keywords": [
     "audio",
+    "audio preview",
+    "audio player",
     "preview",
-    "waveform",
     "player",
-    "wav",
+    "waveform",
+    "sound",
+    "music",
+    "m4a",
+    "aac",
     "mp3",
-    "flac"
+    "wav",
+    "flac",
+    "ogg"
   ],
   "main": "./dist/extension.js",
   "browser": "./dist/web/extension.js",
@@ -43,15 +50,15 @@
   "contributes": {
     "configurationDefaults": {
       "workbench.editorAssociations": {
-        "*.mp3": "audiopeek.preview",
-        "*.wav": "audiopeek.preview",
-        "*.ogg": "audiopeek.preview",
-        "*.oga": "audiopeek.preview"
+        "*.mp3": "tonepeek.preview",
+        "*.wav": "tonepeek.preview",
+        "*.ogg": "tonepeek.preview",
+        "*.oga": "tonepeek.preview"
       }
     },
     "customEditors": [
       {
-        "viewType": "audiopeek.preview",
+        "viewType": "tonepeek.preview",
         "displayName": "%customEditor.displayName%",
         "priority": "default",
         "selector": [
@@ -92,8 +99,8 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm format:check",
     "l10n:export": "vscode-l10n-dev export --outDir ./l10n ./src",
     "vscode:prepublish": "node esbuild.mjs --production",
-    "package": "vsce package --no-dependencies --out audiopeek.vsix",
-    "size:check": "node scripts/check-vsix-size.mjs audiopeek.vsix",
+    "package": "vsce package --no-dependencies --out tonepeek.vsix",
+    "size:check": "node scripts/check-vsix-size.mjs tonepeek.vsix",
     "release": "pnpm check && commit-and-tag-version",
     "prepare": "husky"
   },

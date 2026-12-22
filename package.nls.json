@@ -1,5 +1,5 @@
 {
-  "extension.displayName": "AudioPeek — Audio Preview",
-  "extension.description": "Preview audio files right in the editor.",
-  "customEditor.displayName": "AudioPeek"
+  "extension.displayName": "TonePeek — Audio Preview",
+  "extension.description": "Play M4A, AAC, MP3, WAV, FLAC and OGG audio with a live waveform. Long files start instantly.",
+  "customEditor.displayName": "TonePeek"
 }
