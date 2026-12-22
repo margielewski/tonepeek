@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { buildAudioDetails } from "./audio-details.fixture";
 import { AudioSession } from "./audio-session";
 import { type AudioSessionInput } from "./audio-session-input.types";
+import { ExclusivePlayback } from "./exclusive-playback";
 import { type HostMessage } from "./webview-message.types";
 
 const chunk = (value: number) => Uint8Array.of(value);
@@ -22,6 +23,7 @@ const buildSession = (overrides: Partial<AudioSessionInput> = {}) => {
       readWaveform: () => generate(chunk(10), chunk(20)),
     },
     transcode: undefined,
+    exclusivePlayback: new ExclusivePlayback(),
     post: (message) => posted.push(message),
     reportError,
     messages: {
@@ -200,6 +202,30 @@ describe("AudioSession", () => {
     expect(posted).toEqual([
       { type: "playback-unavailable", message: "unsupported" },
     ]);
+  });
+
+  it("pauses the audio in another tab when playback starts", async () => {
+    const exclusivePlayback = new ExclusivePlayback();
+    const first = buildSession({ exclusivePlayback });
+    const second = buildSession({ exclusivePlayback });
+    await first.session.handle({ type: "playback-started" });
+
+    await second.session.handle({ type: "playback-started" });
+
+    expect(first.posted).toEqual([{ type: "pause" }]);
+    expect(second.posted).toEqual([]);
+  });
+
+  it("does not message a closed tab when playback starts elsewhere", async () => {
+    const exclusivePlayback = new ExclusivePlayback();
+    const closed = buildSession({ exclusivePlayback });
+    const open = buildSession({ exclusivePlayback });
+    await closed.session.handle({ type: "playback-started" });
+    closed.session.dispose();
+
+    await open.session.handle({ type: "playback-started" });
+
+    expect(closed.posted).toEqual([]);
   });
 
   it("stops reading the waveform when disposed", async () => {

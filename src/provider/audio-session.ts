@@ -22,6 +22,8 @@ export class AudioSession {
     switch (message.type) {
       case "ready":
         return this.describeAudio();
+      case "playback-started":
+        return this.input.exclusivePlayback.start(this);
       case "playback-failed":
         return this.recoverPlayback();
       case "open-stream":
@@ -32,8 +34,13 @@ export class AudioSession {
     }
   }
 
+  public pause(): void {
+    this.input.post({ type: "pause" });
+  }
+
   public dispose(): void {
     this.disposed = true;
+    this.input.exclusivePlayback.release(this);
     this.closeStream();
   }
 

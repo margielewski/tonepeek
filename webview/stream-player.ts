@@ -8,7 +8,7 @@ const secondsToKeep = 20;
 const seekPreroll = 0.05;
 
 export class StreamPlayer {
-  private readonly mediaSource = new MediaSource();
+  private mediaSource = new MediaSource();
   private buffer: SourceBuffer | undefined;
   private streamId = 0;
   private waitingForChunk = false;
@@ -18,14 +18,17 @@ export class StreamPlayer {
     private readonly audio: HTMLAudioElement,
     private readonly duration: number,
     private readonly send: (message: WebviewMessage) => void,
-  ) {}
+  ) {
+    audio.addEventListener("seeking", () => this.followSeek());
+    audio.addEventListener("timeupdate", () => this.requestChunk());
+  }
 
-  public start(): void {
-    this.mediaSource.addEventListener("sourceopen", () => this.open(), {
+  public start(time: number): void {
+    this.buffer = undefined;
+    this.mediaSource = new MediaSource();
+    this.mediaSource.addEventListener("sourceopen", () => this.open(time), {
       once: true,
     });
-    this.audio.addEventListener("seeking", () => this.followSeek());
-    this.audio.addEventListener("timeupdate", () => this.requestChunk());
     this.audio.src = URL.createObjectURL(this.mediaSource);
   }
 
@@ -64,11 +67,11 @@ export class StreamPlayer {
     }
   }
 
-  private open(): void {
+  private open(time: number): void {
     URL.revokeObjectURL(this.audio.src);
     this.mediaSource.duration = this.duration;
     this.buffer = this.mediaSource.addSourceBuffer(streamType);
-    void this.streamFrom(0);
+    void this.streamFrom(Math.max(0, time - seekPreroll));
   }
 
   private followSeek(): void {

@@ -11,11 +11,14 @@ import { AudioDocument } from "./audio-document";
 import { type AudioEditorDependencies } from "./audio-editor-dependencies.types";
 import { AudioSession } from "./audio-session";
 import { buildWebviewHtml } from "./build-webview-html";
+import { ExclusivePlayback } from "./exclusive-playback";
 import { type WebviewLabels } from "./webview-html-input.types";
 import { type WebviewMessage } from "./webview-message.types";
 
 export class AudioEditorProvider implements CustomReadonlyEditorProvider<AudioDocument> {
   public static readonly viewType = "tonepeek.preview";
+
+  private readonly exclusivePlayback = new ExclusivePlayback();
 
   public constructor(private readonly dependencies: AudioEditorDependencies) {}
 
@@ -72,6 +75,7 @@ export class AudioEditorProvider implements CustomReadonlyEditorProvider<AudioDo
     return new AudioSession({
       decoder: conversion?.createDecoder(document.uri),
       transcode: conversion && transcode,
+      exclusivePlayback: this.exclusivePlayback,
       post: (message): void => void webview.postMessage(message),
       reportError,
       messages: {

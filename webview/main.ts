@@ -5,11 +5,13 @@ import { waveformWindowsPerSecond } from "../src/waveform/waveform-resolution";
 import { decodeWaveform } from "./decode-waveform";
 import { findElement } from "./find-element";
 import { formatDetails } from "./format-details";
+import { PlaybackMonitor } from "./playback-monitor";
+import { PlaybackSource } from "./playback-source";
 import { PlayerControls } from "./player-controls";
-import { StreamPlayer } from "./stream-player";
 import { WaveformView } from "./waveform-view";
 
 const statusDelay = 400;
+const monitorInterval = 500;
 
 const host = acquireVsCodeApi();
 const audio = findElement<HTMLAudioElement>("audio");
@@ -21,10 +23,15 @@ const tags = findElement<HTMLElement>(".tags");
 const { src: originalAudioUri = "" } = audio.dataset;
 const reportError = (error: unknown): void => console.error(error);
 
-let streamPlayer: StreamPlayer | undefined;
 let statusTimer = 0;
 let ffmpegMissing = false;
 
+const monitor = new PlaybackMonitor();
+const source = new PlaybackSource(
+  audio,
+  (message) => host.postMessage(message),
+  reportError,
+);
 const controls = new PlayerControls(audio, reportError);
 const waveform = new WaveformView(
   findElement<HTMLElement>(".waveform"),
@@ -91,22 +98,19 @@ const handleMessage = (message: HostMessage): void => {
       return;
     case "stream-ready":
       hideStatus();
-      streamPlayer = new StreamPlayer(audio, message.duration, (request) =>
-        host.postMessage(request),
-      );
-      return streamPlayer.start();
+      return source.openStream(message.duration);
     case "stream-chunk":
-      streamPlayer?.append(message.streamId, message.data).catch(reportError);
-      return;
+      return source.append(message.streamId, message.data);
     case "stream-end":
-      return streamPlayer?.end(message.streamId);
+      return source.end(message.streamId);
+    case "pause":
+      return audio.pause();
     case "ffmpeg-missing":
       ffmpegMissing = true;
       return;
     case "transcoded":
       hideStatus();
-      audio.src = message.audioUri;
-      return;
+      return source.openFile(message.audioUri);
     case "playback-unavailable":
       hideStatus();
       playbackError.textContent = message.message;
@@ -124,10 +128,44 @@ const followPlayback = (): void => {
   }
 };
 
+const restartPlayback = (): boolean => {
+  const point = monitor.claimRestart(performance.now());
+
+  if (point) {
+    source.restart(point);
+  }
+
+  return point !== undefined;
+};
+
+const watchPlayback = (): void => {
+  const stalled = monitor.observe(
+    {
+      time: audio.currentTime,
+      playing: !audio.paused,
+      ready:
+        !audio.seeking && audio.readyState >= HTMLMediaElement.HAVE_FUTURE_DATA,
+    },
+    performance.now(),
+  );
+
+  if (stalled) {
+    restartPlayback();
+  }
+};
+
+setInterval(watchPlayback, monitorInterval);
 audio.addEventListener("play", followPlayback);
+audio.addEventListener("play", () => {
+  host.postMessage({ type: "playback-started" });
+});
 audio.addEventListener("seeking", followPlayback);
 audio.addEventListener("durationchange", () => showDuration(audio.duration));
 audio.addEventListener("error", () => {
+  if (restartPlayback()) {
+    return;
+  }
+
   statusTimer = window.setTimeout(() => {
     playbackStatus.hidden = false;
     ffmpegHint.hidden = !ffmpegMissing;
@@ -137,13 +175,17 @@ audio.addEventListener("error", () => {
 window.addEventListener("pointerdown", () => {
   document.body.classList.add("pointer-focus");
 });
-window.addEventListener("keydown", ({ key }) => {
-  if (key === "Tab") {
+window.addEventListener("keydown", (event) => {
+  if (event.key === "Tab") {
     document.body.classList.remove("pointer-focus");
+  }
+
+  if (event.metaKey && event.key === "w") {
+    event.preventDefault();
   }
 });
 window.addEventListener("message", (event: MessageEvent<HostMessage>) =>
   handleMessage(event.data),
 );
-audio.src = originalAudioUri;
+source.openFile(originalAudioUri);
 host.postMessage({ type: "ready" });
