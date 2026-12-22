@@ -1,3 +1,4 @@
+import { findDigitTime } from "./find-digit-time";
 import { findElement } from "./find-element";
 import { formatTime } from "./format-time";
 import { type PlaybackRequest } from "./playback-request";
@@ -110,6 +111,7 @@ export class PlayerControls {
 
   private findKeyAction(event: KeyboardEvent): (() => void) | undefined {
     const { currentTime, duration } = this.audio;
+    const digitTime = findDigitTime(event.key, duration);
     const skip = event.shiftKey ? longSkipSeconds : skipSeconds;
     const actions: Record<string, () => void> = {
       " ": () => this.togglePlayback(),
@@ -120,6 +122,8 @@ export class PlayerControls {
       m: () => this.mute.click(),
     };
 
-    return actions[event.key];
+    return digitTime === undefined
+      ? actions[event.key]
+      : (): void => this.seek(digitTime);
   }
 }

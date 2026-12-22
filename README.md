@@ -36,6 +36,7 @@ Restart VS Code after installing. In a remote window (SSH, WSL), ffmpeg has to b
 | Left / Right       | Skip 5 seconds    |
 | Shift + Left/Right | Skip 30 seconds   |
 | Home / End         | Go to start / end |
+| 0 – 9              | Jump to 0% – 90%  |
 | M                  | Mute              |
 
 ## Choosing another editor
