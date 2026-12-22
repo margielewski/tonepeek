@@ -27,3 +27,40 @@ jobs:
       - run: pnpm check
       - run: pnpm package
       - run: pnpm size:check
+
+  integration:
+    name: integration (${{ matrix.os }}, VS Code ${{ matrix.vscode }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            vscode: stable
+          - os: ubuntu-latest
+            vscode: 1.100.0
+          - os: windows-latest
+            vscode: stable
+    env:
+      VSCODE_VERSION: ${{ matrix.vscode }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install ffmpeg on Linux
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install --yes ffmpeg
+      - name: Install ffmpeg on Windows
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg --yes --no-progress
+      - name: Test on Linux
+        if: runner.os == 'Linux'
+        run: xvfb-run --auto-servernum pnpm test:integration
+      - name: Test on Windows
+        if: runner.os == 'Windows'
+        run: pnpm test:integration
