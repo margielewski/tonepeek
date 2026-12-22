@@ -27,3 +27,24 @@ jobs:
         run: |
           node scripts/print-release-notes.mjs > release-notes.md
           gh release create "$GITHUB_REF_NAME" tonepeek.vsix --title "$GITHUB_REF_NAME" --notes-file release-notes.md
+
+  marketplace:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Download the released package
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$GITHUB_REF_NAME" --pattern tonepeek.vsix
+      - name: Publish to the Visual Studio Marketplace
+        run: pnpm exec vsce publish --oidc --packagePath tonepeek.vsix
